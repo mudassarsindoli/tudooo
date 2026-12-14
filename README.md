@@ -2,7 +2,7 @@
 
 ### Find forgotten TODOs before they become permanent.
 
-**tudooo** is a lightweight, local-first VS Code extension that finds `TODO`, `FIXME`, `HACK`, and `XXX` comments across your workspace and organizes them in one simple sidebar.
+**tudooo** is a lightweight, local-first VS Code extension that finds `PLAN`, `FIX`, `WORKAROUND`, and `CRITICAL` comments across your workspace and organizes them in one simple sidebar.
 
 No AI. No accounts. No backend. Just a better way to keep track of unfinished work.
 
@@ -13,11 +13,11 @@ No AI. No accounts. No backend. Just a better way to keep track of unfinished wo
 You leave a quick reminder in your code.
 
 ```ts
-// TODO: Add retry logic for failed payments
+// PLAN: Add retry logic for failed payments
 
-// FIXME: Handle expired sessions
+// FIX: Handle expired sessions
 
-// HACK: Temporary workaround for legacy API
+// WORKAROUND: Temporary workaround for legacy API
 ```
 
 You move on to the next task. A week passes. Then a month.
@@ -28,16 +28,15 @@ Those comments are still there.
 
 ## Features
 
-- **Workspace scanning** — Find TODO comments across your project.
-- **Four comment types** — Track `TODO`, `FIXME`, `HACK`, and `XXX`.
-- **Color-coded comments** — Each type is highlighted right in the editor (yellow `TODO`, aqua `FIXME`, blue `HACK`, red `XXX`), and the sidebar icons match.
+- **Workspace scanning** — Find PLAN comments across your project.
+- **Four comment types** — Track `PLAN`, `FIX`, `WORKAROUND`, and `CRITICAL`.
+- **Color-coded comments** — Each type is highlighted right in the editor (yellow `PLAN`, aqua `FIX`, blue `WORKAROUND`, red `CRITICAL`), and the sidebar icons match.
 - **Native VS Code sidebar** — Browse comments grouped by file, shown by file name with the full path and a per-type breakdown on hover.
 - **Per-file breakdown** — Each file entry in the sidebar shows how many of each comment type it contains.
-- **Deploy-readiness status** — A status row at the top of the sidebar tells you at a glance whether you're good to deploy, based on outstanding `FIXME`/`XXX` comments.
-- **Jump to code** — Click any item to open the exact file and line.
+- **Deploy-readiness status** — A status row at the top of the sidebar tells you at a glance whether you're good to deploy, based on outstanding `FIX`/`CRITICAL` comments.
+- **Jump to code** — Click any item to open the exact file and line, with the line briefly highlighted.
 - **Age tracking** — See how long comments have been sitting around, using Git history when available.
 - **Quick filtering** — Focus on one type of comment at a time.
-- **Hide resolved items** — Clear completed items from the list without modifying your source code.
 - **Smart exclusions** — Skip common dependency folders, build outputs, lockfiles, and binary files.
 - **Local-first by design** — No AI, network requests, telemetry, backend, or database.
 
@@ -46,9 +45,9 @@ Those comments are still there.
 **1. Write comments as usual.**
 
 ```ts
-// TODO: Add pagination
-// FIXME: Handle duplicate transactions
-// HACK: Remove after API migration
+// PLAN: Add pagination
+// FIX: Handle duplicate transactions
+// WORKAROUND: Remove after API migration
 ```
 
 **2. Open the TODO Tracker sidebar.**
@@ -61,27 +60,23 @@ Review comment text, line numbers, and age. Hover a file to see its full path an
 
 **4. Jump straight to the code.**
 
-Click an item to open its source location.
-
-**5. Clean up your list.**
-
-Fix the issue and hide the resolved item. Your source code remains untouched by the hide action.
+Click an item to open its source location; the line is briefly highlighted.
 
 ## Example
 
 ```text
 TODO Tracker
 │
-├── ⚠ Not ready to deploy      TODO 1 · FIXME 1 · HACK 1 · XXX 1
+├── ⚠ Not ready to deploy      PLAN 1 · FIX 1 · WORKAROUND 1 · CRITICAL 1
 │
-├── payment.ts                 TODO 1
-│   └── TODO   Add retry logic       · 2 days
-├── auth.ts                     FIXME 1
-│   └── FIXME  Handle expired token  · 14 days
-├── legacy.ts                   HACK 1
-│   └── HACK   Remove old API        · 47 days
-└── user.test.ts                XXX 1
-    └── XXX    Add missing test      · 103 days
+├── payment.ts                  PLAN 1
+│   └── PLAN        Add retry logic      · 2 days
+├── auth.ts                     FIX 1
+│   └── FIX          Handle expired token · 14 days
+├── legacy.ts                   WORKAROUND 1
+│   └── WORKAROUND   Remove old API       · 47 days
+└── user.test.ts                CRITICAL 1
+    └── CRITICAL     Add missing test     · 103 days
 ```
 
 Files are listed by name (hover one to see its full path and type breakdown); the status row at the top reflects the whole workspace, independent of any active filter.
@@ -123,27 +118,26 @@ This produces a `.vsix` package if the packaging script and required tooling are
 
 ## Color coding
 
-| Type    | Color  |
-| ------- | ------ |
-| `TODO`  | Yellow |
-| `FIXME` | Aqua   |
-| `HACK`  | Blue   |
-| `XXX`   | Red    |
+| Type          | Color  |
+| ------------- | ------ |
+| `PLAN`        | Yellow |
+| `FIX`         | Aqua   |
+| `WORKAROUND`  | Blue   |
+| `CRITICAL`    | Red    |
 
-These colors highlight the keyword directly in the editor and tint the matching icon in the sidebar. Each color is a VS Code theme color (`tudooo.todoForeground`, `tudooo.fixmeForeground`, `tudooo.hackForeground`, `tudooo.xxxForeground`), so you can override it from your theme or `workbench.colorCustomizations`.
+These colors highlight the keyword directly in the editor and tint the matching icon in the sidebar. Each color is a VS Code theme color (`tudooo.planForeground`, `tudooo.fixForeground`, `tudooo.workaroundForeground`, `tudooo.criticalForeground`), so you can override it from your theme or `workbench.colorCustomizations`.
 
 ## Deploy-readiness status
 
-The status row at the top of the sidebar flags the workspace as **"Good to deploy"** or **"Not ready to deploy"** based on outstanding `FIXME` and `XXX` comments — the two types that typically mark real bugs rather than nice-to-haves. `TODO` and `HACK` are shown for visibility but don't block the status.
+The status row at the top of the sidebar flags the workspace as **"Good to deploy"** or **"Not ready to deploy"** based on outstanding `FIX` and `CRITICAL` comments — the two types that typically mark real bugs rather than nice-to-haves. `PLAN` and `WORKAROUND` are shown for visibility but don't block the status.
 
 ## Commands
 
-| Command                            | Description              |
-| ---------------------------------- | ------------------------ |
-| `tudooo: Refresh`                  | Refresh the comment list |
-| `tudooo: Scan Workspace`           | Scan the workspace again |
-| `tudooo: Clear/Hide resolved item` | Hide a selected item     |
-| `tudooo: Filter comments`          | Filter by comment type   |
+| Command                   | Description              |
+| ------------------------- | ------------------------ |
+| `tudooo: Refresh`         | Refresh the comment list |
+| `tudooo: Scan Workspace`  | Scan the workspace again |
+| `tudooo: Filter comments` | Filter by comment type   |
 
 ## Privacy
 
@@ -169,7 +163,7 @@ Git history is read locally when available to estimate comment age.
 - Git-based age information may be unavailable for untracked files or unsupported Git setups.
 - Large workspaces may take longer to scan.
 - Hidden items can reappear if their identifying file, line, type, or text changes.
-- Only `TODO`, `FIXME`, `HACK`, and `XXX` are tracked by default.
+- Only `PLAN`, `FIX`, `WORKAROUND`, and `CRITICAL` are tracked by default.
 
 ## Development
 

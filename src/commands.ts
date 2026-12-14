@@ -1,6 +1,8 @@
 import * as vscode from "vscode";
-import { ItemNode, type TodoNode, type TodoTreeProvider } from "./treeProvider";
+import type { TodoNode, TodoTreeProvider } from "./treeProvider";
 import { COMMENT_KINDS, type FilterKind } from "./types";
+
+const HIGHLIGHT_DURATION_MS = 1200;
 
 export function registerCommands(
   context: vscode.ExtensionContext,
@@ -32,26 +34,26 @@ export function registerCommands(
       runScan("tudooo: Scanning workspace"),
     ),
     vscode.commands.registerCommand(
-      "tudooo.hideItem",
-      async (node?: ItemNode) => {
-        const target =
-          node instanceof ItemNode
-            ? node
-            : treeView.selection.find(
-                (item): item is ItemNode => item instanceof ItemNode,
-              );
-        if (!target) {
-          vscode.window.showInformationMessage(
-            "Select a comment in TODO Tracker to hide it.",
-          );
-          return;
-        }
-        await provider.hideItem(target);
-        treeView.description = provider.summary();
-        treeView.badge = {
-          value: provider.visibleCount(),
-          tooltip: provider.summary(),
-        };
+      "tudooo.openItem",
+      async (uri: vscode.Uri, line: number, column: number) => {
+        const document = await vscode.workspace.openTextDocument(uri);
+        const editor = await vscode.window.showTextDocument(document, {
+          preview: false,
+        });
+
+        const position = new vscode.Position(line, column);
+        editor.selection = new vscode.Selection(position, position);
+        editor.revealRange(
+          new vscode.Range(position, position),
+          vscode.TextEditorRevealType.InCenter,
+        );
+
+        const decorationType = vscode.window.createTextEditorDecorationType({
+          isWholeLine: true,
+          backgroundColor: new vscode.ThemeColor("editor.rangeHighlightBackground"),
+        });
+        editor.setDecorations(decorationType, [document.lineAt(line).range]);
+        setTimeout(() => decorationType.dispose(), HIGHLIGHT_DURATION_MS);
       },
     ),
     vscode.commands.registerCommand("tudooo.filter", async () => {

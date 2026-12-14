@@ -195,10 +195,10 @@ async function mapPool<T>(
 
 function emptyCounts(): Record<CommentKind, number> {
   return {
-    TODO: 0,
-    FIXME: 0,
-    HACK: 0,
-    XXX: 0,
+    PLAN: 0,
+    FIX: 0,
+    WORKAROUND: 0,
+    CRITICAL: 0,
   };
 }
 

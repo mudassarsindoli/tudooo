@@ -56,6 +56,7 @@ export const SKIP_FILE_NAMES = new Set([
   "composer.lock",
   "Cargo.lock",
   "go.sum",
+  ".scooop.json",
 ]);
 
 export function excludeGlob(): string {
@@ -77,7 +78,11 @@ export function shouldSkipFileName(fileName: string): boolean {
   if (SKIP_FILE_NAMES.has(base)) {
     return true;
   }
-  return base.endsWith(".min.js") || base.endsWith(".min.css") || base.endsWith(".map");
+  return (
+    base.endsWith(".min.js") ||
+    base.endsWith(".min.css") ||
+    base.endsWith(".map")
+  );
 }
 
 function extensionOf(fileName: string): string {

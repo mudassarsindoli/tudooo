@@ -1,9 +1,9 @@
 {
   "name": "tudooo",
   "displayName": "tudooo",
-  "description": "Find and manage forgotten TODO, FIXME, HACK, and XXX comments in your workspace.",
+  "description": "Find and manage forgotten PLAN, FIX, WORKAROUND, and CRITICAL comments in your workspace.",
   "icon": "images/icon.png",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publisher": "mudassarsindoli",
   "license": "MIT",
   "repository": {
@@ -17,9 +17,10 @@
     "Other"
   ],
   "keywords": [
-    "todo",
-    "fixme",
-    "hack",
+    "plan",
+    "fix",
+    "workaround",
+    "critical",
     "tracker",
     "comments"
   ],
@@ -67,12 +68,6 @@
         "icon": "$(search)"
       },
       {
-        "command": "tudooo.hideItem",
-        "title": "Clear/Hide resolved item",
-        "category": "tudooo",
-        "icon": "$(close)"
-      },
-      {
         "command": "tudooo.filter",
         "title": "Filter comments",
         "category": "tudooo",
@@ -96,19 +91,6 @@
           "when": "view == tudooo.tracker",
           "group": "navigation@3"
         }
-      ],
-      "view/item/context": [
-        {
-          "command": "tudooo.hideItem",
-          "when": "view == tudooo.tracker && viewItem == todoItem",
-          "group": "inline"
-        }
-      ],
-      "commandPalette": [
-        {
-          "command": "tudooo.hideItem",
-          "when": "view == tudooo.tracker"
-        }
       ]
     },
     "configuration": {
@@ -123,8 +105,8 @@
     },
     "colors": [
       {
-        "id": "tudooo.todoForeground",
-        "description": "Color used to highlight TODO comments.",
+        "id": "tudooo.planForeground",
+        "description": "Color used to highlight PLAN comments.",
         "defaults": {
           "dark": "#FFD54A",
           "light": "#8A6D00",
@@ -133,8 +115,8 @@
         }
       },
       {
-        "id": "tudooo.fixmeForeground",
-        "description": "Color used to highlight FIXME comments.",
+        "id": "tudooo.fixForeground",
+        "description": "Color used to highlight FIX comments.",
         "defaults": {
           "dark": "#2DD4D4",
           "light": "#00828F",
@@ -143,8 +125,8 @@
         }
       },
       {
-        "id": "tudooo.hackForeground",
-        "description": "Color used to highlight HACK comments.",
+        "id": "tudooo.workaroundForeground",
+        "description": "Color used to highlight WORKAROUND comments.",
         "defaults": {
           "dark": "#4FA3FF",
           "light": "#0B5FC9",
@@ -153,8 +135,8 @@
         }
       },
       {
-        "id": "tudooo.xxxForeground",
-        "description": "Color used to highlight XXX comments.",
+        "id": "tudooo.criticalForeground",
+        "description": "Color used to highlight CRITICAL comments.",
         "defaults": {
           "dark": "#FF5C5C",
           "light": "#C62828",

@@ -12,10 +12,10 @@ export class CommentDecorator implements vscode.Disposable {
 
   public constructor() {
     this.decorationTypes = {
-      TODO: createDecorationType("TODO"),
-      FIXME: createDecorationType("FIXME"),
-      HACK: createDecorationType("HACK"),
-      XXX: createDecorationType("XXX"),
+      PLAN: createDecorationType("PLAN"),
+      FIX: createDecorationType("FIX"),
+      WORKAROUND: createDecorationType("WORKAROUND"),
+      CRITICAL: createDecorationType("CRITICAL"),
     };
   }
 
@@ -37,10 +37,10 @@ export class CommentDecorator implements vscode.Disposable {
     }
 
     const ranges: Record<CommentKind, vscode.Range[]> = {
-      TODO: [],
-      FIXME: [],
-      HACK: [],
-      XXX: [],
+      PLAN: [],
+      FIX: [],
+      WORKAROUND: [],
+      CRITICAL: [],
     };
 
     for (const comment of parseComments(text)) {

@@ -21,10 +21,10 @@ describe("parseBlamePorcelain", () => {
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1 3 1",
       "author Ada",
       "author-time 1700000000",
-      "\t// TODO: old",
+      "\t// PLAN: old",
       "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 2 4 1",
       "author-time 1700001000",
-      "\t// FIXME: newer",
+      "\t// FIX: newer",
     ].join("\n");
 
     const ages = new Map<number, number>();

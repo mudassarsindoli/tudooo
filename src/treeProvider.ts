@@ -5,7 +5,7 @@ import { scanWorkspace } from "./scanner";
 import { COMMENT_KINDS, type CommentKind, type FilterKind, type ScanResult, type TodoItem } from "./types";
 
 function countByKind(items: readonly TodoItem[]): Record<CommentKind, number> {
-  const counts: Record<CommentKind, number> = { TODO: 0, FIXME: 0, HACK: 0, XXX: 0 };
+  const counts: Record<CommentKind, number> = { PLAN: 0, FIX: 0, WORKAROUND: 0, CRITICAL: 0 };
   for (const item of items) {
     counts[item.kind] += 1;
   }
@@ -29,12 +29,38 @@ export class StatusNode extends vscode.TreeItem {
     this.contextValue = "tudoooStatus";
     this.description = formatCounts(result.counts, false);
     this.tooltip = ready
-      ? "No outstanding FIXME or XXX comments."
-      : `${blockers} outstanding FIXME/XXX comment${blockers === 1 ? "" : "s"} blocking deploy.`;
+      ? "No outstanding FIX or CRITICAL comments."
+      : `${blockers} outstanding FIX/CRITICAL comment${blockers === 1 ? "" : "s"} blocking deploy.`;
     this.iconPath = new vscode.ThemeIcon(
       ready ? "pass-filled" : "error",
       new vscode.ThemeColor(ready ? "charts.green" : "charts.red"),
     );
+  }
+}
+
+const KIND_PURPOSES: Record<CommentKind, string> = {
+  PLAN: "Planned work — not urgent",
+  FIX: "Known bug — needs fixing",
+  WORKAROUND: "Workaround — revisit when possible",
+  CRITICAL: "Critical issue — blocks deploy",
+};
+
+export class LegendNode extends vscode.TreeItem {
+  public constructor() {
+    super("Comment Types", vscode.TreeItemCollapsibleState.Collapsed);
+    this.contextValue = "tudoooLegend";
+    this.iconPath = new vscode.ThemeIcon("symbol-color");
+    this.tooltip = "What each comment type means";
+  }
+}
+
+export class LegendItemNode extends vscode.TreeItem {
+  public constructor(public readonly kind: CommentKind) {
+    super(kind, vscode.TreeItemCollapsibleState.None);
+    this.contextValue = "tudoooLegendItem";
+    this.description = KIND_PURPOSES[kind];
+    this.tooltip = KIND_PURPOSES[kind];
+    this.iconPath = iconForKind(kind);
   }
 }
 
@@ -64,19 +90,14 @@ export class ItemNode extends vscode.TreeItem {
     this.tooltip = `${todo.kind} in ${todo.relativePath}:${todo.line}\n${todo.text || "(no text)"}\n${todo.ageLabel}`;
     this.iconPath = iconForKind(todo.kind);
     this.command = {
-      command: "vscode.open",
+      command: "tudooo.openItem",
       title: "Open",
-      arguments: [
-        vscode.Uri.parse(todo.uri),
-        {
-          selection: new vscode.Range(todo.line - 1, todo.column, todo.line - 1, todo.column),
-        } satisfies vscode.TextDocumentShowOptions,
-      ],
+      arguments: [vscode.Uri.parse(todo.uri), todo.line - 1, todo.column],
     };
   }
 }
 
-export type TodoNode = StatusNode | FileNode | ItemNode;
+export type TodoNode = StatusNode | LegendNode | LegendItemNode | FileNode | ItemNode;
 
 export class TodoTreeProvider implements vscode.TreeDataProvider<TodoNode> {
   private readonly emitter = new vscode.EventEmitter<TodoNode | undefined>();
@@ -84,7 +105,7 @@ export class TodoTreeProvider implements vscode.TreeDataProvider<TodoNode> {
 
   private result: ScanResult = {
     groups: [],
-    counts: { TODO: 0, FIXME: 0, HACK: 0, XXX: 0 },
+    counts: { PLAN: 0, FIX: 0, WORKAROUND: 0, CRITICAL: 0 },
     total: 0,
   };
   private filter: FilterKind = "ALL";
@@ -117,6 +138,7 @@ export class TodoTreeProvider implements vscode.TreeDataProvider<TodoNode> {
     if (!element) {
       return [
         new StatusNode(this.result),
+        new LegendNode(),
         ...this.visibleGroups().map(
           (group) =>
             new FileNode(
@@ -127,6 +149,10 @@ export class TodoTreeProvider implements vscode.TreeDataProvider<TodoNode> {
             ),
         ),
       ];
+    }
+
+    if (element instanceof LegendNode) {
+      return COMMENT_KINDS.map((kind) => new LegendItemNode(kind));
     }
 
     if (element instanceof FileNode) {
@@ -150,25 +176,6 @@ export class TodoTreeProvider implements vscode.TreeDataProvider<TodoNode> {
     }
   }
 
-  public async hideItem(node: ItemNode): Promise<void> {
-    await this.hidden.hide(node.todo.id);
-    this.result = {
-      ...this.result,
-      groups: this.result.groups
-        .map((group) => ({
-          ...group,
-          items: group.items.filter((item) => item.id !== node.todo.id),
-        }))
-        .filter((group) => group.items.length > 0),
-      total: Math.max(0, this.result.total - 1),
-      counts: {
-        ...this.result.counts,
-        [node.todo.kind]: Math.max(0, this.result.counts[node.todo.kind] - 1),
-      },
-    };
-    this.emitter.fire(undefined);
-  }
-
   public visibleCount(): number {
     return this.visibleGroups().reduce((sum, group) => sum + group.items.length, 0);
   }
@@ -178,10 +185,10 @@ export class TodoTreeProvider implements vscode.TreeDataProvider<TodoNode> {
     const { counts } = this.result;
     const parts = [
       `${visible} shown`,
-      `TODO ${counts.TODO}`,
-      `FIXME ${counts.FIXME}`,
-      `HACK ${counts.HACK}`,
-      `XXX ${counts.XXX}`,
+      `PLAN ${counts.PLAN}`,
+      `FIX ${counts.FIX}`,
+      `WORKAROUND ${counts.WORKAROUND}`,
+      `CRITICAL ${counts.CRITICAL}`,
     ];
     if (this.filter !== "ALL") {
       parts.unshift(this.filter);
@@ -205,13 +212,13 @@ export class TodoTreeProvider implements vscode.TreeDataProvider<TodoNode> {
 function iconForKind(kind: TodoItem["kind"]): vscode.ThemeIcon {
   const color = new vscode.ThemeColor(KIND_COLOR_IDS[kind]);
   switch (kind) {
-    case "TODO":
+    case "PLAN":
       return new vscode.ThemeIcon("checklist", color);
-    case "FIXME":
+    case "FIX":
       return new vscode.ThemeIcon("warning", color);
-    case "HACK":
+    case "WORKAROUND":
       return new vscode.ThemeIcon("tools", color);
-    case "XXX":
+    case "CRITICAL":
       return new vscode.ThemeIcon("error", color);
   }
 }

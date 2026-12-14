@@ -1,4 +1,4 @@
-export const COMMENT_KINDS = ["TODO", "FIXME", "HACK", "XXX"] as const;
+export const COMMENT_KINDS = ["PLAN", "FIX", "WORKAROUND", "CRITICAL"] as const;
 
 export type CommentKind = (typeof COMMENT_KINDS)[number];
 
